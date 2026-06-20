@@ -1,0 +1,459 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+  color: #fff;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Traffic lights ── */
+#traffic-lights {
+  -webkit-app-region: no-drag;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 6px;
+}
+
+.tl {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: filter 0.15s ease;
+  flex-shrink: 0;
+}
+
+.tl:hover { filter: brightness(1.25); }
+.tl:active { filter: brightness(0.8); }
+.tl-close { background: #ff5f57; }
+.tl-minimize { background: #febc2e; }
+.tl-maximize { background: #28c840; }
+
+/* ── Titlebar ── */
+#titlebar {
+  flex-shrink: 0;
+  height: 38px;
+  max-height: 38px;
+  overflow: hidden;
+  background: rgba(15, 15, 15, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  -webkit-app-region: drag;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 14px;
+  z-index: 20;
+  transition: max-height 0.2s ease, opacity 0.2s ease, background 0.3s ease, border-color 0.2s ease;
+}
+
+#titlebar.hidden {
+  max-height: 0;
+  opacity: 0;
+  border-bottom-color: transparent;
+}
+
+#titlebar button:not(.tl) {
+  -webkit-app-region: no-drag;
+  background: transparent;
+  border: 1px solid transparent;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: 5px;
+  letter-spacing: 0.2px;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+#titlebar button:not(.tl):hover {
+  color: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+#titlebar button:not(.tl):active {
+  color: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.04);
+  transform: scale(0.97);
+}
+
+#titlebar button.active {
+  color: #fff;
+  background: rgba(99, 149, 255, 0.35);
+  border-color: rgba(99, 149, 255, 0.2);
+}
+
+.sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+/* ── Stepper controls ── */
+.stepper {
+  -webkit-app-region: no-drag;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 6px;
+  padding: 1px;
+}
+
+.stepper button {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+}
+
+.stepper-val {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: rgba(255, 255, 255, 0.5);
+  font-variant-numeric: tabular-nums;
+  min-width: 34px;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* ── Viewport ── */
+#viewport {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background: rgba(15, 15, 15, 0.75);
+  transition: background 0.3s ease;
+  cursor: grab;
+}
+
+#viewport:active {
+  cursor: grabbing;
+}
+
+#viewport.editing-mode {
+  cursor: default;
+}
+
+#text-content {
+  will-change: transform;
+  padding: 0 48px;
+  contain: layout style;
+}
+
+#script-text {
+  font-size: 28px;
+  line-height: 1.6;
+  font-weight: 400;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.92);
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  letter-spacing: -0.01em;
+  outline: none;
+  min-height: 100px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  transition: background 0.25s ease, padding 0.25s ease, border-color 0.25s ease;
+}
+
+#script-text:empty::before {
+  content: 'Drop a file or click Import to load your script.';
+  color: rgba(255, 255, 255, 0.2);
+  font-weight: 300;
+  font-style: italic;
+}
+
+#script-text.editing {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(99, 149, 255, 0.15);
+  padding: 20px 24px;
+  cursor: text;
+  user-select: text;
+  text-align: left;
+  -webkit-app-region: no-drag;
+}
+
+.spacer {
+  height: 45vh;
+}
+
+/* ── Focus line ── */
+#focus-line {
+  position: absolute;
+  top: 38%;
+  left: 28px;
+  right: 28px;
+  height: 2px;
+  background: rgba(99, 149, 255, 0.4);
+  border-radius: 1px;
+  z-index: 10;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  box-shadow: 0 0 12px rgba(99, 149, 255, 0.15);
+}
+
+/* ── Gradient overlays ── */
+#viewport::before,
+#viewport::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+#viewport::before {
+  top: 0;
+  height: 28%;
+  background: linear-gradient(to bottom, rgba(15, 15, 15, var(--fade-opacity, 0.8)), transparent);
+}
+
+#viewport::after {
+  bottom: 0;
+  height: 28%;
+  background: linear-gradient(to top, rgba(15, 15, 15, var(--fade-opacity, 0.8)), transparent);
+}
+
+/* ── Custom scrollbar ── */
+#scrollbar-track {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  right: 6px;
+  width: 8px;
+  z-index: 15;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.04);
+  opacity: 0;
+  transition: opacity 0.3s ease, width 0.15s ease;
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
+  cursor: pointer;
+}
+
+#scrollbar-track:hover,
+#scrollbar-track.active {
+  width: 10px;
+  opacity: 1;
+}
+
+#scrollbar-track.visible {
+  opacity: 0.6;
+}
+
+#scrollbar-track.visible:hover,
+#scrollbar-track.active {
+  opacity: 1;
+}
+
+#scrollbar-thumb {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  min-height: 24px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.25);
+  transition: background 0.15s ease;
+}
+
+#scrollbar-thumb:hover,
+#scrollbar-track.active #scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+/* ── HUD badges ── */
+#hud-ct, #hud-edit {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #fff;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  z-index: 100;
+  pointer-events: none;
+  display: none;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+#hud-ct {
+  background: rgba(220, 50, 50, 0.7);
+  border: 1px solid rgba(220, 50, 50, 0.3);
+}
+
+#hud-edit {
+  background: rgba(50, 160, 80, 0.7);
+  border: 1px solid rgba(50, 160, 80, 0.3);
+}
+
+/* ── Drop overlay ── */
+#drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 10, 10, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+#drop-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#drop-border {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 64px;
+  border: 2px dashed rgba(99, 149, 255, 0.4);
+  border-radius: 16px;
+}
+
+#drop-icon {
+  font-size: 32px;
+  color: rgba(99, 149, 255, 0.6);
+  line-height: 1;
+}
+
+#drop-label {
+  font-size: 16px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.7);
+  letter-spacing: -0.01em;
+}
+
+#drop-formats {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.3);
+  letter-spacing: 0.5px;
+}
+
+/* ── Onboarding ── */
+#onboarding {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 10, 10, 0.92);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+#onboarding.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#onboarding-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  max-width: 280px;
+}
+
+.ob-title {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.ob-keys {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.ob-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.ob-row kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  padding: 3px 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.7);
+  letter-spacing: 0.3px;
+}
+
+.ob-hint {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.3);
+  text-align: center;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar {
+  display: none;
+}

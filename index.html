@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Open Teleprompter</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <div id="titlebar">
+      <div id="traffic-lights">
+        <button class="tl tl-close" id="tl-close"></button>
+        <button class="tl tl-minimize" id="tl-minimize"></button>
+        <button class="tl tl-maximize" id="tl-maximize"></button>
+      </div>
+      <button id="btn-import" title="Import script (⌘O)">Import</button>
+      <button id="btn-edit" title="Edit text (E)">Edit</button>
+      <span class="sep"></span>
+      <button id="btn-playpause" title="Play / Pause (Space)">Play</button>
+      <span class="sep"></span>
+      <div class="stepper" title="Scroll speed">
+        <button id="speed-down">&minus;</button>
+        <span class="stepper-val" id="speed-display">1.0x</span>
+        <button id="speed-up">+</button>
+      </div>
+      <div class="stepper" title="Font size">
+        <button id="font-down">&minus;</button>
+        <span class="stepper-val" id="font-display">28px</span>
+        <button id="font-up">+</button>
+      </div>
+      <div class="stepper" title="Line height">
+        <button id="lh-down">&minus;</button>
+        <span class="stepper-val" id="lh-display">1.6</span>
+        <button id="lh-up">+</button>
+      </div>
+      <div class="stepper" title="Opacity">
+        <button id="op-down">&minus;</button>
+        <span class="stepper-val" id="op-display">75%</span>
+        <button id="op-up">+</button>
+      </div>
+      <span class="sep"></span>
+      <button id="btn-back" title="Back (&larr;)">Back</button>
+      <button id="btn-restart" title="Restart (R)">Restart</button>
+      <span class="sep"></span>
+      <button id="btn-mirror" title="Mirror (M)">Flip</button>
+    </div>
+    <div id="viewport">
+      <div id="focus-line"></div>
+      <div id="text-content">
+        <div class="spacer"></div>
+        <div id="script-text"></div>
+        <div class="spacer"></div>
+      </div>
+      <div id="scrollbar-track">
+        <div id="scrollbar-thumb"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="drop-overlay">
+    <div id="drop-border">
+      <div id="drop-icon">&darr;</div>
+      <div id="drop-label">Drop file to load script</div>
+      <div id="drop-formats">.txt &nbsp;&middot;&nbsp; .md &nbsp;&middot;&nbsp; .pdf</div>
+    </div>
+  </div>
+
+  <div id="hud-ct">CLICK-THROUGH</div>
+  <div id="hud-edit">EDITING</div>
+
+  <div id="onboarding">
+    <div id="onboarding-card">
+      <div class="ob-title">Open Teleprompter</div>
+      <div class="ob-keys">
+        <div class="ob-row"><kbd>Space</kbd><span>Play / Pause</span></div>
+        <div class="ob-row"><kbd>&uarr; &darr;</kbd><span>Adjust speed</span></div>
+        <div class="ob-row"><kbd>&larr; &rarr;</kbd><span>Navigate script</span></div>
+        <div class="ob-row"><kbd>&#8984;&#8679;T</kbd><span>Click-through mode</span></div>
+      </div>
+      <div class="ob-hint">Drop a script or click Import to begin</div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
